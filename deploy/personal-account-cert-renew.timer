@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the personal account TLS certificate twice a day
+
+[Timer]
+OnCalendar=*-*-* 02,14:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

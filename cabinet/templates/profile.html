@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Профиль · Личный кабинет{% endblock %}
+{% block content %}
+<div class="dashboard">
+  <h1>Привет, {{ g.user.display_name or g.user.username }}</h1>
+  <div class="profile-layout">
+    <aside class="profile-side">
+      <section class="card">
+        <h2>Профиль</h2>
+        <dl>
+          <dt>Логин</dt><dd>{{ g.user.username }}</dd>
+          <dt>Электронная почта</dt><dd>{{ g.user.email }}</dd>
+          <dt>Дата регистрации</dt><dd>{{ g.user.created_at.strftime('%d.%m.%Y') }}</dd>
+        </dl>
+      </section>
+      <section class="card" id="settings">
+        <h2>Настройки</h2>
+        {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+        <form class="stack" method="post" action="{{ url_for('update_settings') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label>Имя в кабинете <input name="display_name" maxlength="60" value="{{ g.user.display_name }}"></label>
+          <button type="submit" class="secondary">Сохранить имя</button>
+        </form>
+      </section>
+    </aside>
+    <section class="card" id="notes">
+      <h2>Мои заметки</h2>
+      <form class="stack note-form" method="post" action="{{ url_for('create_note') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Заголовок <input name="title" maxlength="80" required></label>
+        <label>Текст <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+        <button type="submit" class="primary">Добавить заметку</button>
+      </form>
+      {% for note in notes %}
+      <article class="note">
+        <h3>{{ note.title }}</h3>
+        <p>{{ note.body }}</p>
+        <form method="post" action="{{ url_for('delete_note', note_id=note.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" class="secondary remove">Удалить заметку</button>
+        </form>
+      </article>
+      {% else %}
+      <p class="muted">У тебя пока нет заметок.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

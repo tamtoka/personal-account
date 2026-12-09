@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew the personal account TLS certificate
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/personal-account/.certbot/bin/certbot renew --cert-name personal-account --quiet --deploy-hook "/usr/bin/systemctl reload nginx"

@@ -1,0 +1,17 @@
+[Unit]
+Description=Personal account web application
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=personal-account
+StateDirectoryMode=0700
+WorkingDirectory=/opt/personal-account
+EnvironmentFile=/etc/personal-account.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/personal-account/.venv/bin/gunicorn --workers 1 --bind 127.0.0.1:8000 'cabinet:create_app()'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
